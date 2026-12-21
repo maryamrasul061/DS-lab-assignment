@@ -1,0 +1,186 @@
+graphs and hashing
+// CITY GRAPH
+
+    static class CityGraph {
+
+        ArrayList<Location> locations = new ArrayList<>();
+        ArrayList<Edge> edges = new ArrayList<>();
+
+        int indexOf(String name) {
+            for (int i = 0; i < locations.size(); i++) {
+                if (locations.get(i).name.equalsIgnoreCase(name))
+                    return i;
+            }
+
+            return -1;
+        }
+
+        int requireIndex(String name) {
+            int i = indexOf(name);
+
+            if (i < 0)
+                System.out.println("Unknown location: " + name);
+
+            return i;
+        }
+
+        void addLocation(String name, String type) {
+            locations.add(new Location(name, type));
+        }
+
+        void removeLocation(String name) {
+            int x = indexOf(name);
+
+            if (x < 0)
+                return;
+
+            edges.removeIf(e -> e.u == x || e.v == x);
+
+            for (Edge e : edges) {
+                if (e.u > x) e.u--;
+                if (e.v > x) e.v--;
+            }
+
+            locations.remove(x);
+        }
+
+        boolean addRoad(String a, String b, double w) {
+            int u = indexOf(a);
+            int v = indexOf(b);
+
+            if (u < 0 || v < 0 || u == v || w <= 0)
+                return false;
+
+            for (Edge e : edges) {
+                if ((e.u == u && e.v == v) ||
+                    (e.u == v && e.v == u))
+                    return false;
+            }
+
+            edges.add(new Edge(u, v, w));
+            return true;
+        }
+
+        boolean removeRoad(String a, String b) {
+            return removeRoadAndReturn(a, b) != null;
+        }
+
+        Edge removeRoadAndReturn(String a, String b) {
+            int u = indexOf(a);
+            int v = indexOf(b);
+
+            if (u < 0 || v < 0)
+                return null;
+
+            for (int i = 0; i < edges.size(); i++) {
+                Edge e = edges.get(i);
+
+                if ((e.u == u && e.v == v) ||
+                    (e.u == v && e.v == u))
+                    return edges.remove(i);
+            }
+
+            return null;
+        }
+
+        ArrayList<ArrayList<Adj>> adjacency() {
+            ArrayList<ArrayList<Adj>> adj = new ArrayList<>();
+
+            for (int i = 0; i < locations.size(); i++)
+                adj.add(new ArrayList<>());
+
+            for (Edge e : edges) {
+                adj.get(e.u).add(new Adj(e.v, e.weight));
+                adj.get(e.v).add(new Adj(e.u, e.weight));
+            }
+
+            return adj;
+        }
+
+        // LOAD CITY FILE
+
+        void loadFromFile(String file) throws IOException {
+            try (BufferedReader br =
+                    new BufferedReader(new FileReader(file))) {
+
+                String[] nm = br.readLine().trim().split("\\s+");
+
+                int n = Integer.parseInt(nm[0]);
+                int m = Integer.parseInt(nm[1]);
+
+                locations.clear();
+                edges.clear();
+
+                for (int i = 0; i < n; i++) {
+                    String[] p = br.readLine().trim().split("\\s+");
+                    addLocation(p[0], p[1]);
+                }
+
+                for (int i = 0; i < m; i++) {
+                    String[] p = br.readLine().trim().split("\\s+");
+
+                    addRoad(p[0], p[1],
+                            Double.parseDouble(p[2]));
+                }
+            }
+        }
+
+hashing
+
+ private void locationDirectoryMenu() {
+        while (true) {
+            System.out.println("\n--- LOCATION DIRECTORY ---");
+            System.out.println("1. Search Location");
+            System.out.println("2. Add Location");
+            System.out.println("3. Delete Location");
+            System.out.println("4. Display Hash Table");
+            System.out.println("0. Back");
+
+            int c = readInt("Choose: ");
+
+            if (c == 0) return;
+
+            if (c == 1) {
+                String name = readLine("Enter location name: ");
+                Integer index = directory.get(name);
+
+                if (index == null)
+                    System.out.println("Location not found.");
+                else
+                    showLocationDetails(index);
+
+            } else if (c == 2) {
+                String name = readLine("New location name: ");
+
+                if (directory.get(name) != null) {
+                    System.out.println("Location already exists.");
+                    continue;
+                }
+
+                String type = readLine("Type (H/N): ").toUpperCase();
+
+                if (!type.equals("H") && !type.equals("N")) {
+                    System.out.println("Invalid type.");
+                    continue;
+                }
+
+                graph.addLocation(name, type);
+                rebuildDirectory();
+                System.out.println("Location added.");
+
+            } else if (c == 3) {
+                String name = readLine("Enter location to delete: ");
+
+                if (directory.get(name) == null) {
+                    System.out.println("Location not found.");
+                } else {
+                    graph.removeLocation(name);
+                    rebuildDirectory();
+                    System.out.println("Location deleted.");
+                }
+
+            } else if (c == 4) {
+                directory.display();
+            }
+        }
+    }
