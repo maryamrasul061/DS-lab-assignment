@@ -1,0 +1,54 @@
+// MAIN MENU
+    private void runMenu() {
+        while (true) {
+            System.out.println("\n=================================");
+            System.out.println(" SMART CITY NETWORK PLANNER");
+            System.out.println("=================================");
+            System.out.println("1. Location Directory (Hashing)");
+            System.out.println("2. City Map (Graph)");
+            System.out.println("3. Network Check (BFS and DFS)");
+            System.out.println("4. Fibre Network Planner (MST)");
+            System.out.println("5. Emergency Dispatch (Dijkstra)");
+            System.out.println("6. Fire Station Planner (Floyd Warshall)");
+            System.out.println("0. Exit");
+
+            int choice = readInt("Enter choice: ");
+
+            switch (choice) {
+                case 1: locationDirectoryMenu(); break;
+                case 2: cityMapMenu(); break;
+                case 3: networkCheckMenu(); break;
+                case 4: fibrePlannerMenu(); break;
+                case 5: emergencyDispatchMenu(); break;
+                case 6: fireStationMenu(); break;
+                case 0:
+                    System.out.println("Thank you!");
+                    return;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+ private void locationDirectoryMenu() {
+        while (true) {
+            System.out.println("\n--- LOCATION DIRECTORY ---");
+            System.out.println("1. Search Location");
+            System.out.println("2. Add Location");
+            System.out.println("3. Delete Location");
+            System.out.println("4. Display Hash Table");
+            System.out.println("0. Back");
+
+            int c = readInt("Choose: ");
+
+
+
+
+
+
+
+
+
+
+
+    
