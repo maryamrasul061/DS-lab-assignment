@@ -1,184 +1,44 @@
-static class CityGraph {
 
-        ArrayList<Location> locations = new ArrayList<>();
-        ArrayList<Edge> edges = new ArrayList<>();
-
-        int indexOf(String name) {
-            for (int i = 0; i < locations.size(); i++) {
-                if (locations.get(i).name.equalsIgnoreCase(name))
-                    return i;
-            }
-
-            return -1;
-        }
-
-        int requireIndex(String name) {
-            int i = indexOf(name);
-
-            if (i < 0)
-                System.out.println("Unknown location: " + name);
-
-            return i;
-        }
-
-        void addLocation(String name, String type) {
-            locations.add(new Location(name, type));
-        }
-
-        void removeLocation(String name) {
-            int x = indexOf(name);
-
-            if (x < 0)
-                return;
-
-            edges.removeIf(e -> e.u == x || e.v == x);
-
-            for (Edge e : edges) {
-                if (e.u > x) e.u--;
-                if (e.v > x) e.v--;
-            }
-
-            locations.remove(x);
-        }
-
-        boolean addRoad(String a, String b, double w) {
-            int u = indexOf(a);
-            int v = indexOf(b);
-
-            if (u < 0 || v < 0 || u == v || w <= 0)
-                return false;
-
-            for (Edge e : edges) {
-                if ((e.u == u && e.v == v) ||
-                    (e.u == v && e.v == u))
-                    return false;
-            }
-
-            edges.add(new Edge(u, v, w));
-            return true;
-        }
-
-        boolean removeRoad(String a, String b) {
-            return removeRoadAndReturn(a, b) != null;
-        }
-
-        Edge removeRoadAndReturn(String a, String b) {
-            int u = indexOf(a);
-            int v = indexOf(b);
-
-            if (u < 0 || v < 0)
-                return null;
-
-            for (int i = 0; i < edges.size(); i++) {
-                Edge e = edges.get(i);
-
-                if ((e.u == u && e.v == v) ||
-                    (e.u == v && e.v == u))
-                    return edges.remove(i);
-            }
-
-            return null;
-        }
-
-        ArrayList<ArrayList<Adj>> adjacency() {
-            ArrayList<ArrayList<Adj>> adj = new ArrayList<>();
-
-            for (int i = 0; i < locations.size(); i++)
-                adj.add(new ArrayList<>());
-
-            for (Edge e : edges) {
-                adj.get(e.u).add(new Adj(e.v, e.weight));
-                adj.get(e.v).add(new Adj(e.u, e.weight));
-            }
-
-            return adj;
-        }
-
-        // LOAD CITY FILE
-
-        void loadFromFile(String file) throws IOException {
-            try (BufferedReader br =
-                    new BufferedReader(new FileReader(file))) {
-
-                String[] nm = br.readLine().trim().split("\\s+");
-
-                int n = Integer.parseInt(nm[0]);
-                int m = Integer.parseInt(nm[1]);
-
-                locations.clear();
-                edges.clear();
-
-                for (int i = 0; i < n; i++) {
-                    String[] p = br.readLine().trim().split("\\s+");
-                    addLocation(p[0], p[1]);
-                }
-
-                for (int i = 0; i < m; i++) {
-                    String[] p = br.readLine().trim().split("\\s+");
-
-                    addRoad(p[0], p[1],
-                            Double.parseDouble(p[2]));
-                }
-            }
-        }
-
-        // SAMPLE CITY
-
-        void loadSampleCity() {
-            String[][] ls = {
-                {"Central_Hospital","H"},
-                {"North_Sector","N"},
-                {"East_Sector","N"},
-                {"West_Sector","N"},
-                {"South_Sector","N"},
-                {"City_Market","N"},
-                {"Tech_University","N"},
-                {"Fire_Station","N"},
-                {"Airport","N"},
-                {"Bus_Terminal","N"},
-                {"Community_Clinic","H"},
-                {"Industrial_Area","N"},
-                {"City_Park","N"},
-                {"Sports_Stadium","N"},
-                {"Lake_View","N"}
-            };
-
-            String[][] es = {
-                {"Central_Hospital","North_Sector","2.1"},
-                {"North_Sector","East_Sector","2.8"},
-                {"East_Sector","City_Market","1.5"},
-                {"Central_Hospital","Tech_University","4.0"},
-                {"Tech_University","City_Market","2.2"},
-                {"Tech_University","Community_Clinic","1.2"},
-                {"Community_Clinic","City_Market","3.0"},
-                {"North_Sector","Tech_University","3.6"},
-                {"Central_Hospital","West_Sector","3.2"},
-                {"West_Sector","South_Sector","2.4"},
-                {"South_Sector","City_Market","3.1"},
-                {"West_Sector","Fire_Station","1.8"},
-                {"Fire_Station","Airport","5.0"},
-                {"Airport","Bus_Terminal","2.7"},
-                {"Bus_Terminal","East_Sector","4.2"},
-                {"South_Sector","Industrial_Area","2.6"},
-                {"Industrial_Area","Airport","3.8"},
-                {"Industrial_Area","City_Park","2.0"},
-                {"City_Park","Lake_View","1.7"},
-                {"Lake_View","Sports_Stadium","2.3"},
-                {"Sports_Stadium","Community_Clinic","4.1"},
-                {"City_Park","Bus_Terminal","3.5"},
-                {"Lake_View","East_Sector","4.6"},
-                {"Sports_Stadium","City_Market","3.9"},
-                {"Fire_Station","South_Sector","3.3"},
-                {"Tech_University","Sports_Stadium","4.4"},
-                {"North_Sector","West_Sector","3.7"}
-            };
-
-            locations.clear();
-            edges.clear();
-
-            for (String[] x : ls)
-                addLocation(x[0], x[1]);
-
-            for (String[] e : es)
-                addRoad(e[0], e[1], Double.parseDouble(e[2]));
-        }
+15 27
+Central_Hospital H
+North_Sector N
+East_Sector N
+West_Sector N
+South_Sector N
+City_Market N
+Tech_University N
+Fire_Station N
+Airport N
+Bus_Terminal N
+Community_Clinic H
+Industrial_Area N
+City_Park N
+Sports_Stadium N
+Lake_View N
+Central_Hospital North_Sector 2.1
+North_Sector East_Sector 2.8
+East_Sector City_Market 1.5
+Central_Hospital Tech_University 4.0
+Tech_University City_Market 2.2
+Tech_University Community_Clinic 1.2
+Community_Clinic City_Market 3.0
+North_Sector Tech_University 3.6
+Central_Hospital West_Sector 3.2
+West_Sector South_Sector 2.4
+South_Sector City_Market 3.1
+West_Sector Fire_Station 1.8
+Fire_Station Airport 5.0
+Airport Bus_Terminal 2.7
+Bus_Terminal East_Sector 4.2
+South_Sector Industrial_Area 2.6
+Industrial_Area Airport 3.8
+Industrial_Area City_Park 2.0
+City_Park Lake_View 1.7
+Lake_View Sports_Stadium 2.3
+Sports_Stadium Community_Clinic 4.1
+City_Park Bus_Terminal 3.5
+Lake_View East_Sector 4.6
+Sports_Stadium City_Market 3.9
+Fire_Station South_Sector 3.3
+Tech_University Sports_Stadium 4.4
+North_Sector West_Sector 3.7
